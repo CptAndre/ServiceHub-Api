@@ -9,6 +9,9 @@ public class ClienteResponseDTO {
     private String email;
     private String telefone;
     private boolean ativo;
+    public String getFullName() { return nome; }
+    public String getPhone() { return telefone; }
+    public boolean isActive() { return ativo; }
     public static ClienteResponseDTO from(Usuario user) {
         return new ClienteResponseDTO(user.getId(), user.getNome(), user.getEmail(), user.getTelefone(), user.isAtivo());
     }

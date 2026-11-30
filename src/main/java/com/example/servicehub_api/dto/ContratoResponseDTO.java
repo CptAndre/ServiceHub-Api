@@ -14,6 +14,11 @@ public class ContratoResponseDTO {
     private Long prestadorId;
     private Long servicoId;
     private LocalDateTime scheduledAt;
+    public String getNotes() { return descricaoServico; }
+    public BigDecimal getTotalPrice() { return valorTotal; }
+    public Long getClientId() { return clienteId; }
+    public Long getProviderId() { return prestadorId; }
+    public Long getServiceId() { return servicoId; }
     public static ContratoResponseDTO from(Contrato c) {
         return new ContratoResponseDTO(c.getId(), c.getDescricaoServico(), c.getValorTotal(), c.getStatus().name(),
                 c.getCliente().getId(), c.getPrestador().getId(), c.getServico().getId(), c.getScheduledAt());

@@ -6,13 +6,14 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import com.fasterxml.jackson.annotation.JsonAlias;
 
 @Data
 public class AvaliacaoRequestDTO {
-    @NotNull @Min(1) @Max(5)
+    @JsonAlias("rating") @NotNull @Min(1) @Max(5)
     private Integer nota;
-    @Size(max = 2000)
+    @JsonAlias("comment") @Size(max = 2000)
     private String comentario;
-    @NotNull @Positive
+    @JsonAlias("requestId") @NotNull @Positive
     private Long contratoId;
 }

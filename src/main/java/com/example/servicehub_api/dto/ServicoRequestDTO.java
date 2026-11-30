@@ -10,5 +10,4 @@ public class ServicoRequestDTO {
     @JsonAlias("description") private String descricao;
     @JsonAlias("price") @NotNull @Positive @Digits(integer = 8, fraction = 2) private BigDecimal preco;
     @JsonAlias("category") @NotNull private ServiceCategory categoria;
-    @JsonAlias("providerId") @NotNull @Positive private Long prestadorId;
 }

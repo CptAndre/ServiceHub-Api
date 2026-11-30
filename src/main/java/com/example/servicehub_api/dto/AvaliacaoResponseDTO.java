@@ -9,6 +9,9 @@ public class AvaliacaoResponseDTO {
     private String comentario;
     private Long contratoId;
     private Long reviewerId;
+    public Integer getRating() { return nota; }
+    public String getComment() { return comentario; }
+    public Long getRequestId() { return contratoId; }
     public static AvaliacaoResponseDTO from(Avaliacao a) {
         return new AvaliacaoResponseDTO(a.getId(), a.getNota().intValue(), a.getComentario(), a.getContrato().getId(), a.getReviewer().getId());
     }

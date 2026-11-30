@@ -28,8 +28,9 @@ class ProductionLoggingTest {
             MDC.put(RequestIdFilter.MDC_KEY, "prod-jdbc-privacy");
             new SqlExceptionHelper(false).logExceptions(new SQLException("Key (email)=(" + sensitive + ") already exists", "23505"), "SQL failure");
             var handler = new GlobalExceptionHandler();
-            assertEquals(409, handler.integrityViolation().getStatusCode().value());
-            assertEquals(500, handler.generic(new DataAccessResourceFailureException(sensitive)).getStatusCode().value());
+            var request = new org.springframework.mock.web.MockHttpServletRequest("GET", "/privacy-test");
+            assertEquals(409, handler.integrityViolation(request).getStatusCode().value());
+            assertEquals(500, handler.generic(new DataAccessResourceFailureException(sensitive), request).getStatusCode().value());
             assertTrue(context.isActive());
             assertEquals("ecs", context.getEnvironment().getProperty("logging.structured.format.console"));
             String logs = output.getAll();

@@ -203,7 +203,6 @@ class ArchitecturePostgresIntegrationTest {
             offering.setTitulo("Serviço " + i);
             offering.setPreco(new BigDecimal("150.00"));
             offering.setCategoria(ServiceCategory.OUTROS);
-            offering.setPrestadorId(provider.getId());
             long serviceId = servicos.criar(offering).getId();
             as(client);
             requests.add(contratos.bookService(client.getId(), serviceId).getId());

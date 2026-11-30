@@ -1,10 +1,9 @@
 package com.example.servicehub_api.config;
 
-import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.List;
 
-import com.example.servicehub_api.exception.ApiError;
+import com.example.servicehub_api.exception.ApiProblems;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -53,16 +52,10 @@ public class SecurityConfig {
                                             JwtAuthenticationFilter jwtAuthenticationFilter,
                                             AuthenticationProvider authenticationProvider) {
         AuthenticationEntryPoint authenticationEntryPoint = (request, response, exception) -> {
-            response.setStatus(401);
-            response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write(objectMapper.writeValueAsString(new ApiError(
-                        OffsetDateTime.now(), 401, "Não autenticado", List.of("Token Bearer JWT necessário"))));
+            ApiProblems.write(objectMapper, request, response, 401, "Não autenticado", "Token Bearer JWT necessário");
         };
         AccessDeniedHandler accessDeniedHandler = (request, response, exception) -> {
-            response.setStatus(403);
-            response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write(objectMapper.writeValueAsString(new ApiError(
-                    OffsetDateTime.now(), 403, "Acesso negado", List.of("Seu perfil não tem permissão para esta operação"))));
+            ApiProblems.write(objectMapper, request, response, 403, "Acesso negado", "Seu perfil não tem permissão para esta operação");
         };
         http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -76,7 +69,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/info", "/api/v1/hello",
                                 "/api/auth/login", "/api/auth/register", "/api/info", "/api/hello",
                                 "/actuator/health", "/actuator/health/**", "/actuator/info",
-                                "/api-docs/**", "/swagger-ui/**", "/graphiql", "/graphiql/**").permitAll()
+                                "/api-docs/**", "/swagger-ui/**", "/docs", "/graphiql", "/graphiql/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/prestadores/*/avaliacoes", "/api/prestadores/*/avaliacoes").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/actuator/**").hasRole("ADMIN")
                         .requestMatchers("/api/**", "/graphql").authenticated()
@@ -123,7 +117,7 @@ public class SecurityConfig {
 
     @Bean
     CorsConfigurationSource corsConfigurationSource(
-            @Value("${app.cors.allowed-origins:http://localhost:3000}") String allowedOrigins) {
+            @Value("${app.cors.allowed-origins:http://localhost:5173,http://localhost:3000,http://localhost:8090}") String allowedOrigins) {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(Arrays.stream(allowedOrigins.split(","))
                 .map(String::trim)

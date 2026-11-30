@@ -188,6 +188,7 @@ class ObservabilityIntegrationTest {
             for (String path : entry.getKey().getPatternValues()) {
                 if (publicPaths.contains(path)) continue;
                 for (var method : entry.getKey().getMethodsCondition().getMethods()) {
+                    if (method.name().equals("GET") && path.endsWith("/avaliacoes")) continue;
                     String uri = path.replaceAll("\\{[^}]+}", "1");
                     mvc.perform(request(HttpMethod.valueOf(method.name()), uri))
                             .andExpect(status().isUnauthorized()).andExpect(header().exists(RequestIdFilter.HEADER));

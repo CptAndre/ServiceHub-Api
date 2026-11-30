@@ -75,10 +75,9 @@ public class ServiceHubGraphQlController {
     }
 
     @MutationMapping
-    @PreAuthorize("hasAnyRole('PROVIDER', 'ADMIN')")
+    @PreAuthorize("hasRole('PROVIDER')")
     public GraphQlService createService(@Argument("input") CreateServiceInput input) {
         ServicoRequestDTO request = new ServicoRequestDTO();
-        request.setPrestadorId(input.providerId());
         request.setTitulo(input.title());
         request.setDescricao(input.description());
         request.setPreco(input.price());

@@ -10,7 +10,7 @@ type Mutation {
 }
 
 input CreateServiceInput {
-  providerId: ID!
+  providerId: ID @deprecated(reason: "O prestador é obtido do token; este campo é ignorado")
   title: String!
   description: String
   price: Float!

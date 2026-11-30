@@ -22,7 +22,7 @@ public class ServicoController {
 
     @PostMapping({"/api/v1/servicos", "/api/servicos"})
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('PROVIDER', 'ADMIN')")
+    @PreAuthorize("hasRole('PROVIDER')")
     public ServicoResponseDTO criar(@Valid @RequestBody ServicoRequestDTO request) {
         return servicoService.criar(request);
     }

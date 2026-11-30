@@ -47,6 +47,11 @@ class GlobalExceptionHandlerWebTest {
         mvc.perform(get("/handler/errors/{kind}", kind))
                 .andExpect(status().is(expectedStatus))
                 .andExpect(jsonPath("$.status").value(expectedStatus))
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.type").value("urn:servicehub:problem:http-" + expectedStatus))
+                .andExpect(jsonPath("$.title").isNotEmpty())
+                .andExpect(jsonPath("$.detail").isNotEmpty())
+                .andExpect(jsonPath("$.instance").value("/handler/errors/" + kind))
                 .andExpect(content().string(not(containsString("sensitive-test-detail"))));
     }
 
@@ -79,7 +84,7 @@ class GlobalExceptionHandlerWebTest {
     void unacceptableResponseFormatKeeps406AndTheJsonErrorContract() throws Exception {
         mvc.perform(get("/handler/output").accept(MediaType.APPLICATION_XML))
                 .andExpect(status().isNotAcceptable()).andExpect(jsonPath("$.status").value(406))
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
     }
 
     @Test

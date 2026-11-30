@@ -15,10 +15,10 @@ public class ServicoService {
     private final ContratoRepository contratos;
     private final ResourceAccess access;
     public ServicoResponseDTO criar(ServicoRequestDTO request) {
-        access.requireOwner(request.getPrestadorId());
-        Usuario provider = usuarios.findById(request.getPrestadorId())
-                .filter(u -> u.getPapel() == UserRole.PROVIDER && u.isAtivo())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Prestador ativo não encontrado"));
+        Usuario provider = access.currentUser();
+        if (provider.getPapel() != UserRole.PROVIDER) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Somente um prestador pode publicar seus serviços");
+        }
         Servico service = new Servico();
         service.setTitulo(request.getTitulo().trim());
         service.setDescricao(request.getDescricao() == null ? null : request.getDescricao().trim());
