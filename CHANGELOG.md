@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 — Em preparação, Aula 16 (2026-11-14)
+
+- ProblemDetail RFC 9457 no MVC e filtros, preservando status, headers e extensões dos erros anteriores.
+- Publicação de serviço pelo prestador autenticado; entrada de propriedade removida do DTO REST e depreciada no GraphQL.
+- Campos de resposta em inglês acrescentados, aliases de entrada para avaliações e consulta pública das avaliações.
+- Porta externa 8090, Swagger em `/docs` e CORS explícito para a demonstração local.
+- PostgreSQL 16 no Compose com volume novo; ambiente 15 recuperável e exportação/restauração documentada.
+- Roteiro próprio de 15 passos com relatório no CI, testes de contrato e prova isolada de mutação.
+- Diagnóstico, diagramas, roteiro de banca e ADR 0005; Mapa/frontend oficial e Render fora da validação desta etapa.
+
 ## Em preparação — Correções de dependências e inspeções (2026-11-14)
 
 - Spring Boot 4.1.2 e versões corrigidas de Logback, Jackson, Commons Codec e JSON Smart.

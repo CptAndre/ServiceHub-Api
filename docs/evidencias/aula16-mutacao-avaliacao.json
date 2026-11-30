@@ -1,0 +1,11 @@
+{
+  "source": "Prova local da Aula 16",
+  "official_bench": false,
+  "test": "Aula16CheckpointIntegrationTest#reviewOfPendingRequestReturns409",
+  "baseline": "PASS na suíte de 102 testes com PostgreSQL real",
+  "mutation": "Verificação de COMPLETED desabilitada somente em cópia temporária",
+  "mutant_result": "FAIL esperado: status esperado 409, recebido 201",
+  "working_source_unchanged": true,
+  "source_sha256": "31bcf94a275b5b64ea0bda31a485da9666111bf49b26bba1b44a8efa866ba892",
+  "environment": "PostgreSQL 18.6 temporário"
+}

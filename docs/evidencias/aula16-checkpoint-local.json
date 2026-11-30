@@ -1,0 +1,97 @@
+{
+  "source": "Aula 16: roteiro local",
+  "official_bench": false,
+  "api_url": "http://127.0.0.1:63310",
+  "success": true,
+  "created_at": "2026-11-14T19:36:09.027574+00:00",
+  "steps": [
+    {
+      "step": 1,
+      "name": "Conexão",
+      "status": "PASS"
+    },
+    {
+      "step": 2,
+      "name": "Cadastro do prestador",
+      "status": "PASS"
+    },
+    {
+      "step": 3,
+      "name": "Cadastro do cliente",
+      "status": "PASS"
+    },
+    {
+      "step": 4,
+      "name": "Login do prestador",
+      "status": "PASS"
+    },
+    {
+      "step": 5,
+      "name": "Login do cliente",
+      "status": "PASS"
+    },
+    {
+      "step": 6,
+      "name": "Publicação do serviço",
+      "status": "PASS"
+    },
+    {
+      "step": 7,
+      "name": "Contratação e preço histórico",
+      "status": "PASS"
+    },
+    {
+      "step": 8,
+      "name": "Aceite",
+      "status": "PASS"
+    },
+    {
+      "step": 9,
+      "name": "Início",
+      "status": "PASS"
+    },
+    {
+      "step": 10,
+      "name": "Conclusão",
+      "status": "PASS"
+    },
+    {
+      "step": 11,
+      "name": "Avaliação",
+      "status": "PASS"
+    },
+    {
+      "step": 12,
+      "name": "Consulta pública das avaliações",
+      "status": "PASS"
+    },
+    {
+      "step": 13,
+      "name": "Sem token: 401",
+      "status": "PASS"
+    },
+    {
+      "step": 14,
+      "name": "Cliente publicando: 403",
+      "status": "PASS"
+    },
+    {
+      "step": 15,
+      "name": "Reabertura proibida: 409",
+      "status": "PASS"
+    }
+  ],
+  "checks": [
+    "health UP",
+    "OpenAPI v1",
+    "Swagger /docs",
+    "request-id correlation",
+    "explicit CORS origin",
+    "unique review",
+    "soft deletion",
+    "inactive user's token rejected"
+  ],
+  "artifact_version": "1.2.0",
+  "tested_artifact_sha256": "71d1981bb66360133f8c4125577c54a57d69522ca6f759a2927617085aa576a6",
+  "environment": "JAR prod com PostgreSQL 18.6 temporário; não é evidência de execução Docker/PG16"
+}

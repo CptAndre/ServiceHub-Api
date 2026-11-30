@@ -37,6 +37,46 @@ migrar um ambiente com dados importantes.
 
 ## Configuração e execução
 
+### Clone em outro computador para testar Docker
+
+Com Git e Docker Desktop funcionando em modo de containers Linux, execute no
+PowerShell. O build da imagem inclui Java 21 e Maven; não é necessário instalá-los
+no computador para iniciar a API pelo Compose.
+
+```powershell
+git clone --branch master https://github.com/CptAndre/ServiceHub-Api.git servicehub-api
+cd servicehub-api
+Copy-Item .env.example .env
+docker compose up -d --build --wait
+docker compose ps
+curl.exe http://localhost:8090/api/v1/info
+curl.exe http://localhost:8090/actuator/health
+```
+
+Copie o `.env.example` somente em um clone novo; preserve um `.env` já existente.
+Revise suas credenciais locais antes de iniciar. Se a porta 5432 estiver ocupada,
+altere `POSTGRES_PORT` no `.env`, por exemplo para `55432`. A conexão interna da
+API com o banco continua usando a porta 5432. O primeiro build precisa de internet.
+
+API e banco devem aparecer saudáveis; `info` deve mostrar `OK` e versão `1.2.0`,
+e `health` deve mostrar `UP`. Abra `http://localhost:8090/docs` para usar o Swagger.
+O clone cria um banco de demonstração novo pelas migrações; dados e credenciais
+do outro computador não são transferidos pelo Git.
+
+Se Python 3 estiver disponível, execute os 15 passos locais:
+
+```powershell
+python scripts/smoke_test.py --base-url http://localhost:8090 --expected-version 1.2.0 --write --cors-origin http://localhost:5173 --report target/checkpoint-local.json
+```
+
+O roteiro cria registros fictícios. O relatório fica em `target/checkpoint-local.json`.
+Para investigar falhas, use `docker compose logs --tail 150 api postgres`.
+Encerre com `docker compose down`, sem remover volumes, para preservar os dados.
+Para executar a suíte Maven no host, além de Docker, configure Java 21 e siga a
+seção de testes com PostgreSQL real abaixo.
+
+### Execução diretamente com Java
+
 Requer Java 21 e um banco PostgreSQL vazio ou já gerenciado pelas migrações V1–V8.
 Crie o banco `servicehub` e configure as variáveis na sessão PowerShell ou em `.env`:
 
@@ -60,20 +100,20 @@ docker compose up -d --build
 docker compose logs -f api
 ```
 
-O Compose mantém o PostgreSQL 15 usado anteriormente para não tornar um volume
-existente incompatível por uma troca automática de versão principal. O schema de
-referência foi escrito para PostgreSQL 16 e usa recursos disponíveis também no 15.
-Atualizar a versão do servidor exige exportação/restauração ou upgrade apropriado
-para o volume existente. Não remova o volume para atualizar o schema.
+O Compose usa PostgreSQL 16 com um volume separado, `pg_data16`. O volume antigo
+`pg_data`, do PostgreSQL 15, é preservado e não é reutilizado pelo servidor 16.
+Para conservar dados já existentes, siga [o guia de exportação e restauração](docs/migracao-postgresql16.md)
+antes de iniciar a API no banco novo. Não há conversão automática dos dados antigos.
+Em um clone novo, copie e configure o `.env.example` e o Flyway cria o schema.
 
-REST v1: `http://localhost:8080/api/v1/...`
+REST v1: `http://localhost:8090/api/v1/...`
 
-Informações: `http://localhost:8080/api/v1/info`
+Informações: `http://localhost:8090/api/v1/info`
 
-Saúde: `http://localhost:8080/actuator/health`
-Swagger: `http://localhost:8080/swagger-ui/index.html`
-GraphiQL: `http://localhost:8080/graphiql`
-GraphQL: `POST http://localhost:8080/graphql`
+Saúde: `http://localhost:8090/actuator/health`
+Swagger: `http://localhost:8090/docs` (o caminho `/swagger-ui/index.html` também funciona)
+GraphiQL: `http://localhost:8090/graphiql`
+GraphQL: `POST http://localhost:8090/graphql`
 
 ## Cadastro e login
 
@@ -82,9 +122,9 @@ O cadastro público não permite criar `ADMIN`.
 
 ```json
 {
-  "nome": "Ana Silva",
+  "fullName": "Ana Silva",
   "email": "ana@example.com",
-  "telefone": "11999999999",
+  "phone": "11999999999",
   "password": "<senha-propria-de-pelo-menos-12-caracteres>",
   "role": "CLIENT"
 }
@@ -105,17 +145,19 @@ Crie um serviço como seu prestador autenticado, em `POST /api/v1/servicos`:
 
 ```json
 {
-  "titulo": "Suporte técnico",
-  "descricao": "Atendimento residencial",
-  "preco": 150.00,
-  "categoria": "SUPORTE_TECNICO",
-  "prestadorId": 2
+  "title": "Suporte técnico",
+  "description": "Atendimento residencial",
+  "price": 150.00,
+  "category": "SUPORTE_TECNICO"
 }
 ```
 
-Os IDs são exemplos. Use os IDs retornados pelo cadastro. Consulte as 21 categorias
-em `ServiceCategory`. Também são aceitos os aliases `title`, `description`, `price`,
-`category` e `providerId`.
+A publicação exige o perfil PROVIDER. O prestador vem do token, não do corpo;
+`providerId` e `prestadorId` enviados por clientes antigos são ignorados. ADMIN não
+publica em nome de um prestador por essa rota. Consulte as 21 categorias em
+`ServiceCategory`. Entradas portuguesas `titulo`, `descricao`, `preco` e `categoria`
+continuam aceitas. As respostas acrescentam `title`, `description`, `price`,
+`providerId`, `category` e `active`, preservando os campos portugueses existentes.
 
 Contrate em `POST /api/v1/contratos/bookings` com `clientId` e `serviceId`. Para incluir
 agendamento e observações, use `POST /api/v1/contratos` com `clienteId`, `servicoId`,
@@ -126,7 +168,9 @@ O prestador responsável altera o status com `PATCH /api/v1/contratos/{id}`:
 `PENDING` → `ACCEPTED` → `IN_PROGRESS` → `COMPLETED`. Também pode cancelar uma ordem
 não finalizada com `CANCELLED`. Estados finais não podem ser reabertos.
 
-`POST /api/v1/avaliacoes` recebe `nota`, `comentario` e `contratoId`. Só o cliente da
+`POST /api/v1/avaliacoes` recebe `rating`, `comment` e `requestId` (também aceita
+`nota`, `comentario` e `contratoId`). `GET /api/v1/prestadores/{id}/avaliacoes` é
+público. Só o cliente da
 ordem, ou ADMIN em seu nome, pode avaliar uma ordem concluída, uma única vez.
 
 Exclusões de contas e serviços são lógicas. Ordens ativas bloqueiam a exclusão.
@@ -134,7 +178,8 @@ Os textos da API são JSON e permanecem em texto original, sem codificação HTM
 persistida e sem escape repetido. Interfaces que exibem esses valores devem usar
 renderização de texto ou codificação adequada ao contexto.
 
-A criação GraphQL exige `category` no input `createService`. A mutation `bookService`
+A criação GraphQL exige `category` no input `createService` e usa o prestador
+autenticado. O antigo `providerId` é opcional, depreciado e ignorado. A mutation `bookService`
 usará os mesmos usuários, serviços, verificações de acesso e regras do REST.
 
 ## Testes
@@ -184,7 +229,7 @@ Para verificar uma API em execução, a bancada usa somente a biblioteca padrão
 Python e funciona também contra a URL pública:
 
 ```powershell
-python scripts/smoke_test.py --base-url http://localhost:8080 --expected-version 1.1.0
+python scripts/smoke_test.py --base-url http://localhost:8090 --expected-version 1.2.0
 ```
 
 A opção `--write` demonstra cadastro, JWT, serviço, contratação, estados, avaliação
@@ -205,7 +250,7 @@ enviado se `LEGACY_API_SUNSET_DATE` for configurado, com ao menos 90 dias após
 `LEGACY_API_DEPRECATION_DATE`. Nenhuma rota é removida automaticamente.
 
 **Publicação pendente:** nenhuma URL pública foi criada. O próximo passo exige
-criar a conta de hospedagem para a conta Render, variáveis, limites dos planos e evidência de CI vermelho/verde.
+escolher a hospedagem e configurar suas variáveis. Isso fica fora da etapa local da Aula 16.
 O arquivo `deploy/render.yaml.example` é um template, não uma contratação ativa.
 
 ## Governança e observabilidade — Aula 15
@@ -225,7 +270,7 @@ Endpoints como `env`, `configprops` e `heapdump` permanecem fora da exposição 
 Use um token obtido pelo login da conta ADMIN criada pelo bootstrap:
 
 ```powershell
-curl.exe -H "Authorization: Bearer <token-ADMIN>" http://localhost:8080/actuator/prometheus
+curl.exe -H "Authorization: Bearer <token-ADMIN>" http://localhost:8090/actuator/prometheus
 ```
 
 A métrica de negócio é `servicehub.service_requests.transitions`. Na saída
@@ -248,7 +293,7 @@ geramos um UUID. O mesmo id acompanha o MDC e os despachos assíncronos/de erro,
 e o contexto é limpo ao final. O CORS permite enviar e ler esse header.
 
 ```powershell
-curl.exe -i -H "X-Request-Id: demonstracao-aula15" http://localhost:8080/api/v1/info
+curl.exe -i -H "X-Request-Id: demonstracao-aula15" http://localhost:8090/api/v1/info
 ```
 
 No desenvolvimento, o id aparece entre colchetes no terminal. Com
@@ -277,10 +322,15 @@ As decisões registradas são:
 - [ADR 0002 — Observabilidade e correlação](docs/adr/0002-observabilidade-e-correlacao.md).
 - [ADR 0003 — Concorrência das ordens](docs/adr/0003-concorrencia-das-ordens.md).
 - [ADR 0004 — Atualizações de segurança e pendência YAML](docs/adr/0004-atualizacoes-de-seguranca.md).
+- [ADR 0005 — Contrato e evidências locais da Aula 16](docs/adr/0005-checkpoint-final.md).
 
-O contrato de erro atual continua sendo `ApiError` (`timestamp`, `status`, `erro`,
-`mensagens`). O handler usa a base de exceções HTTP do Spring e preserva status e
-headers; uma eventual adoção de `ProblemDetail` exige revisão de compatibilidade.
+O contrato de erro usa RFC 9457 (`ProblemDetail`) com `application/problem+json`
+no MVC e nos filtros de autenticação, autorização e tamanho de corpo. As propriedades
+principais são `type`, `title`, `status`, `detail` e `instance`. O tipo local é
+`urn:servicehub:problem:http-<status>`; os identificadores do Mapa não foram
+distribuídos. `timestamp`, `erro` e `mensagens` permanecem como extensões para os
+clientes anteriores. O handler preserva os status e headers escolhidos pelo Spring,
+incluindo `Allow` e `Retry-After`. Falhas 5xx não expõem detalhes internos.
 Os ADRs descrevem estas escolhas do projeto, sem copiar decisões ainda não adotadas
 da implementação de referência do professor.
 
@@ -309,3 +359,36 @@ Uma remoção futura seguirá este processo:
 
 Enquanto não houver um anúncio de retirada, `Sunset` fica vazio. Mudanças
 incompatíveis na v1 exigem outra versão principal e uma política de convivência.
+
+## Checkpoint final e banca — Aula 16
+
+A versão 1.2.0 prepara os requisitos explícitos dos slides, sem exigir Render.
+O Mapa de Construção e o frontend de referência não foram distribuídos; não há
+certificação de seus caminhos, tipos ou critérios RN01–RN13 completos.
+O roteiro Python próprio verifica os 15 passos descritos na aula, com relatório
+identificado como local e sem guardar credenciais:
+
+```powershell
+python scripts/smoke_test.py --base-url http://localhost:8090 --expected-version 1.2.0 --write --cors-origin http://localhost:5173 --report target/checkpoint-local.json
+```
+
+O comando cria dados fictícios; use banco de demonstração. Para conferir somente
+saúde, conexão, Swagger e CORS, omita `--write`. Resultados de falha também são
+salvos, com passos dependentes marcados como ignorados. O CI guarda esse relatório
+como artifact junto da validação da imagem. As credenciais antigas do `.env`
+continuam locais; atualize `API_PORT=8090` e inclua localhost:5173 nas origens.
+A porta interna do container continua 8080.
+
+Ordens acrescentam `totalPrice`, `clientId`, `providerId`, `serviceId` e `notes`;
+avaliações acrescentam `rating`, `comment` e `requestId`; cadastro acrescenta
+`fullName`, `phone` e `active`. Os nomes portugueses nas respostas continuam
+presentes durante a compatibilidade. As rotas REST existentes não foram adivinhadas
+nem renomeadas a partir de um Mapa indisponível.
+
+- [Diagnóstico e checklist com evidências](docs/diagnostico.md).
+- [Contexto, containers e responsabilidades](docs/arquitetura.md).
+- [Roteiro de apresentação e prova de teste](docs/banca.md).
+- [Migração de dados do PostgreSQL 15](docs/migracao-postgresql16.md).
+
+A tag `etapa-final` deve ser criada somente após o commit final revisado e o CI
+verde. O CI do commit anterior não comprova alterações ainda não commitadas.
