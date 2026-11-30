@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local checks derived from Aula 16; not the professor's undistributed frontend."""
+"""Validate ServiceHub API health, contracts and the service booking journey."""
 import argparse
 from datetime import datetime, timezone
 import json
@@ -22,12 +22,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://127.0.0.1:8090")
     parser.add_argument("--expected-version")
-    parser.add_argument("--write", action="store_true", help="Run the 15 local steps with fictitious accounts")
+    parser.add_argument("--write", action="store_true", help="Run the 15 journey steps with fictitious accounts")
     parser.add_argument("--cors-origin", help="Also check the explicitly allowed browser origin")
     parser.add_argument("--report", type=Path, help="Save a JSON report without credentials or response bodies")
     args = parser.parse_args()
     base = args.base_url.rstrip("/")
-    report = {"source": "Aula 16: roteiro local", "official_bench": False, "api_url": base, "success": False,
+    report = {"source": "ServiceHub API smoke test", "api_url": base, "success": False,
               "created_at": datetime.now(timezone.utc).isoformat(), "steps": [], "checks": []}
 
     def check(condition, message):
@@ -35,7 +35,7 @@ def main():
             raise AssertionError(message)
 
     def call(method, path, body=None, token=None, expected=200, extra_headers=None, origin=None):
-        request_id = "checkpoint-" + uuid.uuid4().hex
+        request_id = "smoke-" + uuid.uuid4().hex
         headers = {"Accept": "application/json", "X-Request-Id": request_id}
         if token:
             headers["Authorization"] = "Bearer " + token
@@ -103,9 +103,9 @@ def main():
             return
 
         def register(role):
-            email = "checkpoint-" + uuid.uuid4().hex + "@example.invalid"
+            email = "smoke-" + uuid.uuid4().hex + "@example.invalid"
             password = secrets.token_urlsafe(24)
-            user = call("POST", "/api/v1/auth/register", {"fullName": "Teste local da Aula 16", "email": email,
+            user = call("POST", "/api/v1/auth/register", {"fullName": "Teste ServiceHub", "email": email,
                         "password": password, "role": role}, expected=201)
             check("password" not in user and "passwordHash" not in user, "Sensitive fields in registration response")
             return {"id": user["id"], "email": email, "password": password}
@@ -152,7 +152,7 @@ def main():
         call("GET", "/api/v1/prestadores", token=provider_token, expected=401)
         report["checks"].extend(["unique review", "soft deletion", "inactive user's token rejected"])
         report["success"] = True
-        print("15 local steps passed; this does not certify the undistributed official bench.")
+        print("15 ServiceHub journey steps passed.")
     except (AssertionError, KeyError, ValueError, OSError) as error:
         report["error"] = str(error)
         raise
@@ -170,5 +170,5 @@ if __name__ == "__main__":
     try:
         main()
     except (AssertionError, KeyError, ValueError, OSError) as error:
-        print(f"Local checkpoint failed: {error}", file=sys.stderr)
+        print(f"ServiceHub smoke test failed: {error}", file=sys.stderr)
         sys.exit(1)

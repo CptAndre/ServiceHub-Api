@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import com.example.servicehub_api.exception.ApiProblems;
+import com.example.servicehub_api.security.AccountPrincipal;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -96,9 +97,7 @@ public class SecurityConfig {
     @Bean
     UserDetailsService users(com.example.servicehub_api.repository.UsuarioRepository usuarios) {
         return username -> usuarios.findByEmail(username.trim().toLowerCase(java.util.Locale.ROOT))
-                .map(user -> org.springframework.security.core.userdetails.User.withUsername(user.getEmail())
-                        .password(user.getPasswordHash()).roles(user.getPapel().name())
-                        .disabled(!user.isAtivo()).build())
+                .map(AccountPrincipal::new)
                 .orElseThrow(() -> new org.springframework.security.core.userdetails.UsernameNotFoundException("Usuário não encontrado"));
     }
 

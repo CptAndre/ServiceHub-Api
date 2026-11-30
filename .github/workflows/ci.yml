@@ -94,13 +94,13 @@ jobs:
       - name: Wait for the API and PostgreSQL to become healthy
         run: docker compose -p servicehub-ci -f docker-compose.yml -f docker-compose.ci.yml up --no-build --wait --wait-timeout 180
       - name: Exercise the actual running image
-        run: python3 scripts/smoke_test.py --base-url http://127.0.0.1:18080 --expected-version "$APP_VERSION" --write --cors-origin https://ci.servicehub.invalid --report target/checkpoint-local.json
-      - name: Save the local checkpoint report
+        run: python3 scripts/smoke_test.py --base-url http://127.0.0.1:18080 --expected-version "$APP_VERSION" --write --cors-origin https://ci.servicehub.invalid --report target/smoke-test.json
+      - name: Save the smoke test report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: checkpoint-local-${{ github.sha }}
-          path: target/checkpoint-local.json
+          name: smoke-test-${{ github.sha }}
+          path: target/smoke-test.json
           if-no-files-found: warn
       - name: Save the exact tested image
         run: docker save "$API_IMAGE" | gzip > servicehub-image.tar.gz

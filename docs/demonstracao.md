@@ -1,8 +1,7 @@
-# Roteiro local da banca
+# Roteiro de demonstração
 
-Este roteiro usa somente o material distribuído: Aula 16 e código do projeto.
-O Mapa de Construção e o frontend oficial não foram fornecidos. O relatório
-gerado aqui não é o relatório oficial do professor.
+O roteiro demonstra a jornada de contratação, as decisões de arquitetura e uma
+regra de negócio protegida por teste. Use um ambiente com dados fictícios.
 
 ## Preparação
 
@@ -17,14 +16,14 @@ curl.exe http://localhost:8090/actuator/health
 $env:SERVICEHUB_TESTCONTAINERS = "true"
 $env:SERVICEHUB_REQUIRE_POSTGRES = "true"
 .\mvnw.cmd verify
-python scripts/smoke_test.py --base-url http://localhost:8090 --expected-version 1.2.0 --write --cors-origin http://localhost:5173 --report target/checkpoint-local.json
+python scripts/smoke_test.py --base-url http://localhost:8090 --expected-version 1.2.1 --write --cors-origin http://localhost:5173 --report target/smoke-test.json
 ```
 
 O último comando cria contas e ordens fictícias; não o execute num banco com dados
 reais de usuários. O relatório não guarda senhas, tokens ou corpos das respostas.
 Uma execução sem `--write` verifica conexão, saúde, documentação e CORS.
 Sem Docker, também é possível usar um PostgreSQL local exclusivo de teste com as
-variáveis `SERVICEHUB_TEST_DB_*` documentadas no README.
+variáveis `SERVICEHUB_TEST_DB_*` documentadas no [guia de validação](validacao.md).
 
 ## Cinco movimentos
 
@@ -33,16 +32,16 @@ variáveis `SERVICEHUB_TEST_DB_*` documentadas no README.
 2. **Arquitetura:** apresente [contexto e containers](arquitetura.md), camadas,
    banco, migrations e autorização. Explique que GraphQL compartilha os services.
 3. **Demonstração:** execute os 15 passos do roteiro local. Abra `/docs` para
-   conferir entradas, respostas e JWT. Identifique claramente a origem do roteiro.
+   conferir entradas, respostas e JWT. Para o ambiente publicado, use sua versão efetiva.
 4. **Decisões:** escolha três ADRs e explique contexto, alternativas, custo e
    evidência: PostgreSQL real nos testes, bloqueio de ordens, contrato de erro ou
-   métricas após commit. Não é necessário ler os cinco ADRs inteiros.
+   métricas após commit. Consulte o [índice de ADRs](arquitetura.md#decisões-registradas).
 5. **Prova:** mostre a regra em `AvaliacaoService.salvar` e o teste abaixo. Remover
    a verificação de `COMPLETED` faz uma avaliação pendente responder 201 em vez de
    409 e deve deixar o teste vermelho. Restaure a regra e rode novamente.
 
 ```powershell
-.\mvnw.cmd test "-Dtest=Aula16CheckpointIntegrationTest#reviewOfPendingRequestReturns409"
+.\mvnw.cmd test "-Dtest=ApiContractIntegrationTest#reviewOfPendingRequestReturns409"
 ```
 
 Configure PostgreSQL real antes da prova. Ensaie a alteração numa cópia separada;
@@ -64,9 +63,9 @@ a evidência, mas não foi produzido nesta tarefa.
 
 ## Fechamento
 
-Confira README, `.env.example`, diagnóstico, ADRs, acesso do professor ao
-repositório e CI verde do commit exato. Só depois do commit final revisado crie
+Confira README, `.env.example`, validação, ADRs, acesso ao
+repositório e CI verde do commit exato. Confirme a imagem publicada. Só depois do commit final revisado crie
 `git tag -a etapa-final -m "versão da banca"` e publique a tag quando for entregar.
 Não marque o commit anterior como se já contivesse estas mudanças.
 
-Data, duração, composição e ordem da banca dependem do AVA e não foram inferidas.
+Datas e duração da apresentação são definidas fora deste roteiro técnico.

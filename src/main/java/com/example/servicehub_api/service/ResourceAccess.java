@@ -1,6 +1,7 @@
 package com.example.servicehub_api.service;
 import com.example.servicehub_api.model.*;
 import com.example.servicehub_api.repository.UsuarioRepository;
+import com.example.servicehub_api.security.AccountPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -11,10 +12,11 @@ public class ResourceAccess {
     private final UsuarioRepository usuarios;
     public Usuario currentUser() {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated()) {
+        if (authentication == null || !authentication.isAuthenticated()
+                || !(authentication.getPrincipal() instanceof AccountPrincipal principal)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Autenticação necessária");
         }
-        return usuarios.findByEmail(authentication.getName()).filter(Usuario::isAtivo)
+        return usuarios.findById(principal.getAccountId()).filter(Usuario::isAtivo)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuário inativo ou inexistente"));
     }
     public void requireOwner(Long userId) {

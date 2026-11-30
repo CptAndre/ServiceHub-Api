@@ -1,39 +1,41 @@
 # Changelog
 
-## 1.2.0 — Em preparação, Aula 16 (2026-11-14)
+## 1.2.1 — Revisão registrada em 2026-11-30
 
-- ProblemDetail RFC 9457 no MVC e filtros, preservando status, headers e extensões dos erros anteriores.
-- Publicação de serviço pelo prestador autenticado; entrada de propriedade removida do DTO REST e depreciada no GraphQL.
-- Campos de resposta em inglês acrescentados, aliases de entrada para avaliações e consulta pública das avaliações.
-- Porta externa 8090, Swagger em `/docs` e CORS explícito para a demonstração local.
-- PostgreSQL 16 no Compose com volume novo; ambiente 15 recuperável e exportação/restauração documentada.
-- Roteiro próprio de 15 passos com relatório no CI, testes de contrato e prova isolada de mutação.
-- Diagnóstico, diagramas, roteiro de banca e ADR 0005; Mapa/frontend oficial e Render fora da validação desta etapa.
+- JWT e principal autenticado vinculados ao ID permanente da conta, impedindo
+  transferência de identidade quando um e-mail é alterado e reutilizado.
+- Tokens do formato anterior exigem novo login após a atualização.
+- Limite de corpo HTTP verificado pelos bytes recebidos, incluindo requisições
+  sem `Content-Length`, com resposta `413` e correlação preservadas.
+- Variáveis de limite de corpo e multipart encaminhadas ao container pelo Compose.
+- Testes de regressão para reutilização de e-mail e requisições HTTP chunked.
+- Remoção da dependência Commons Text e da validação de CPF sem uso no contrato atual.
+- Metadados Maven preenchidos e comentários próprios revisados.
+- Documentação organizada por uso, configuração, arquitetura, operação e validação;
+  URL pública registrada e evidências anteriores preservadas como histórico.
 
-## Em preparação — Correções de dependências e inspeções (2026-11-14)
+A promoção no Render e a tag final exigem aprovação do CI e validação da imagem
+correspondente. Não há mudança nas migrações nem no schema de referência.
 
-- Spring Boot 4.1.2 e versões corrigidas de Logback, Jackson, Commons Codec e JSON Smart.
-- Substituição de android-json pela implementação mantida org.json no escopo de testes.
-- Healthcheck com expansão de porta simplificada e fechamento explícito dos executores dos testes.
-- Espera por bloqueio PostgreSQL com Awaitility e indicação dos schemas dinâmicos para a inspeção SQL da IDE.
-- Alerta YAML sem correção oficial na linha Jackson 2 registrado no ADR 0004, com análise do uso atual.
+## 1.2.0 — Implementação registrada em 2026-11-14
 
-## Em preparação — Aula 15 (2026-11-10)
+- ProblemDetail RFC 9457 no MVC e filtros, preservando status, headers e extensões anteriores.
+- Publicação de serviço pelo prestador autenticado; propriedade retirada da entrada REST
+  e depreciada no input GraphQL.
+- Campos em inglês acrescentados às respostas, aliases de entrada e avaliações públicas.
+- Porta externa 8090, Swagger em `/docs` e CORS explícito para desenvolvimento.
+- PostgreSQL 16 no Compose, com volume separado e guia de migração dos dados do 15.
+- Smoke test de 15 passos com relatório no CI, testes de contrato e prova de mutação.
+- Métricas de transições após commit, correlação REST/GraphQL e logs JSON em produção.
+- Spring Boot 4.1.2, correções adicionais de dependências e registro do risco YAML no ADR 0004.
+- CI testa PostgreSQL e a imagem Docker e publica a imagem aprovada por SHA no GHCR.
 
-- Métrica de transições confirmadas no banco, com cinco estados e scrape Prometheus exclusivo para ADMIN.
-- `X-Request-Id` validado, correlação por MDC, propagação GraphQL e logs JSON no perfil prod.
-- Saúde com detalhes restritos, informações públicas e allowlist de endpoints Actuator.
-- Testes de autorização, rollback, correlação e proteção dos mapeamentos REST.
-- ADRs de observabilidade e concorrência, com política de depreciação detalhada no README.
+A publicação no Render foi verificada em 30/11/2026 com saúde `UP` e versão `1.2.0`.
 
-## 1.1.0 — 2026-11-07
+## 1.1.0 — Implementação registrada em 2026-11-07
 
 - Contrato REST `/api/v1` e documento OpenAPI `/api-docs/v1`.
-- Aliases `/api/...` preservados e sinalizados como depreciados, sem remoção agendada.
-- Health e readiness com Actuator e validação de produção.
-- CI com PostgreSQL 16, teste da imagem e promoção do mesmo artefato por SHA.
-- Preparação de publicação no Render e política de compatibilidade registrada em ADR.
-
-A versão 1.1.0 está preparada no repositório. A publicação e a comprovação dos jobs
-no GitHub dependem de commit/push e configuração da plataforma. Não há deploy
-público registrado nesta etapa.
+- Aliases `/api/...` preservados e depreciados, sem remoção agendada.
+- Health e readiness com Actuator e validação da configuração de produção.
+- Pipeline com PostgreSQL real, teste da imagem e promoção do mesmo artefato.
+- Política de compatibilidade e preparação da publicação registradas em ADR.

@@ -22,7 +22,6 @@ public class Pagamento {
 
     private LocalDateTime data = LocalDateTime.now();
 
-    // Relacionamento com Contrato
     @ManyToOne
     @JoinColumn(name = "contrato_id")
     private Contrato contrato;

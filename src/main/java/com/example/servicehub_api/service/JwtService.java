@@ -4,9 +4,9 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import com.example.servicehub_api.security.AccountPrincipal;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -30,13 +30,13 @@ public class JwtService {
         this.expirationMillis = expirationMillis;
     }
 
-    public String generateToken(UserDetails user) {
+    public String generateToken(AccountPrincipal user) {
         Instant now = Instant.now();
         List<String> roles = user.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .toList();
         return Jwts.builder()
-                .subject(user.getUsername())
+                .subject(user.getAccountId().toString())
                 .claim("roles", roles)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plusMillis(expirationMillis)))

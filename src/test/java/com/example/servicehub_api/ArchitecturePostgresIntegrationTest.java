@@ -26,7 +26,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.User;
+import com.example.servicehub_api.security.AccountPrincipal;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -219,7 +219,7 @@ class ArchitecturePostgresIntegrationTest {
     }
 
     private void as(Usuario user) {
-        var principal = User.withUsername(user.getEmail()).password("unused").roles(user.getPapel().name()).build();
+        var principal = new AccountPrincipal(user);
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities()));
     }

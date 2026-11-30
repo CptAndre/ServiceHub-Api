@@ -12,7 +12,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.userdetails.UserDetails;
+import com.example.servicehub_api.security.AccountPrincipal;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -52,7 +52,7 @@ public class AuthController {
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(request.username(), request.password()));
-            if (!(authentication.getPrincipal() instanceof UserDetails user)) {
+            if (!(authentication.getPrincipal() instanceof AccountPrincipal user)) {
                 throw new BadCredentialsException("Principal de autenticação inválido");
             }
             List<String> roles = authentication.getAuthorities().stream()

@@ -24,7 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-class Aula16CheckpointIntegrationTest {
+class ApiContractIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper mapper;
 

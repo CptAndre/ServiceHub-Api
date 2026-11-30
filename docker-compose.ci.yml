@@ -1,4 +1,4 @@
-# CI uses an isolated project/volume with PostgreSQL 16.
+# O CI usa um projeto e volume isolados com PostgreSQL 16.
 services:
   api:
     environment:

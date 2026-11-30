@@ -1,12 +1,12 @@
 # ADR 0002: Observabilidade com acesso restrito e correlação segura
 
 Data: 10 de novembro de 2026.
-Status: aceito e implementado localmente.
+Status: aceito e implementado; publicação da API verificada em 30/11/2026.
 
 ## Contexto
 
-A Aula 15 pede uma métrica de negócio, correlação de requisições e logs JSON.
-Precisamos investigar falhas sem guardar senhas, tokens, corpos de requisição ou
+Precisamos de uma métrica de negócio, correlação e logs estruturados para
+investigar falhas sem guardar senhas, tokens, corpos de requisição ou
 dados pessoais nos logs. Uma tentativa revertida no banco também não deve aparecer
 como transição concluída na métrica.
 
@@ -41,11 +41,10 @@ eventos; o banco continua como fonte do histórico e um coletor externo pode gua
 as séries ao longo do tempo. Não há garantia de contabilização durável se o processo
 terminar entre o commit e o incremento. Não são um livro de auditoria.
 
-Essa entrega funciona localmente. A publicação e a coleta contínua em um ambiente
-hospedado permanecem etapas posteriores.
+A API já está publicada. Coleta contínua e alertas externos não são configurados
+por este repositório e exigem uma etapa de operação própria.
 
 ## Referências
 
-- Aula 15, slides 10–18 e 31–34.
 - [Métricas no Spring Boot](https://docs.spring.io/spring-boot/reference/actuator/metrics.html).
 - [Eventos vinculados à transação](https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html).

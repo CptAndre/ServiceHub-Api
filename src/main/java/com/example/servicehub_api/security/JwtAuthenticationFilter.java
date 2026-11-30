@@ -1,6 +1,7 @@
 package com.example.servicehub_api.security;
 
 import com.example.servicehub_api.service.JwtService;
+import com.example.servicehub_api.repository.UsuarioRepository;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -11,8 +12,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.GrantedAuthority;
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -28,11 +28,11 @@ import java.util.stream.Collectors;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
-    private final UserDetailsService userDetailsService;
+    private final UsuarioRepository usuarios;
 
-    public JwtAuthenticationFilter(JwtService jwtService, UserDetailsService userDetailsService) {
+    public JwtAuthenticationFilter(JwtService jwtService, UsuarioRepository usuarios) {
         this.jwtService = jwtService;
-        this.userDetailsService = userDetailsService;
+        this.usuarios = usuarios;
     }
 
     @Override
@@ -44,9 +44,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String token = header.substring(7).trim();
             try {
                 Claims claims = jwtService.parseClaims(token);
-                String username = claims.getSubject();
-                if (username != null && !username.isBlank()) {
-                    UserDetails user = userDetailsService.loadUserByUsername(username);
+                String subject = claims.getSubject();
+                if (subject != null && !subject.isBlank()) {
+                    long accountId = Long.parseLong(subject);
+                    if (accountId <= 0) throw new IllegalArgumentException("Identidade inválida no token");
+                    AccountPrincipal user = usuarios.findById(accountId).map(AccountPrincipal::new)
+                            .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
                     Set<String> tokenRoles = readRoles(claims);
                     Set<String> currentRoles = user.getAuthorities().stream()
                             .map(GrantedAuthority::getAuthority)
@@ -61,7 +64,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         SecurityContextHolder.getContext().setAuthentication(authentication);
                     }
                 }
-            } catch (JwtException | IllegalArgumentException | org.springframework.security.core.userdetails.UsernameNotFoundException ex) {
+            } catch (JwtException | IllegalArgumentException | UsernameNotFoundException ex) {
                 SecurityContextHolder.clearContext();
             }
         }

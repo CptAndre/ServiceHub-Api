@@ -1,13 +1,14 @@
 # ADR 0001: CI, publicação e versionamento do contrato
 
 Data: 7 de novembro de 2026.
-Status: decisões implementadas no repositório; publicação aguardando conta e ação do titular.
+Status: implementado, com publicação no Render verificada em 30 de novembro de 2026.
 
 ## Contexto
 
-A Aula 14 exige CI em push e pull request, PostgreSQL real, imagem validada, saúde
-consistente, hospedagem e política de breaking changes. A branch atual chama-se
-`master`; o material usa `main`. Os consumidores existentes ainda usam `/api/...`.
+Precisamos validar alterações em push e pull request, testar PostgreSQL real e
+promover a imagem aprovada com saúde consistente e contrato compatível. O
+repositório usa `master`; o workflow também aceita `main`. Consumidores anteriores
+ainda usam `/api/...`.
 
 ## Decisões
 
@@ -18,8 +19,8 @@ consistente, hospedagem e política de breaking changes. A branch atual chama-se
    empacota esse mesmo JAR. O Compose espera os estados de saúde, e uma bancada
    HTTP testa a imagem em execução. Só depois essa imagem pode ser publicada no
    GHCR, identificada pelo SHA do commit. PRs não publicam pacotes.
-3. A preparação usa Render como PaaS, com Postgres gerenciado na mesma região.
-   A primeira publicação será manual, a partir da imagem validada. Assim, a
+3. Usamos Render como PaaS, com Postgres gerenciado pela conexão interna.
+   A promoção é manual, a partir da imagem validada. Assim, a
    entrega contínua deixa o artefato pronto e o titular decide quando promovê-lo.
    Não reconstruímos a aplicação na PaaS. Preferimos digest ao selecionar uma
    imagem para produção; tags SHA também identificam a revisão de origem.
@@ -60,13 +61,13 @@ versões precisarem coexistir. A migração de domínio V10 deve terminar antes 
 publicar esta versão sobre um banco antigo. Não usar blue-green entre a aplicação
 anterior à V10 e a atual, pois a V10 renomeia suas tabelas.
 
-A conta da PaaS, custos, credenciais, URL pública e execução real do pipeline no
-GitHub ainda dependem do titular. O template não cria recursos. Planos gratuitos
-servem à demonstração e têm limites; revisar o plano antes de criar o banco.
+A URL pública é https://servicehub-api-c7gt.onrender.com. A verificação de
+30/11/2026 encontrou versão 1.2.0 e saúde UP. Custos, credenciais e promoção de
+novas imagens continuam sob responsabilidade do mantenedor. O template não cria
+recursos automaticamente; revise o plano antes de criar ou alterar um recurso.
 
 ## Referências
 
-- Aula 14, slides 11–13, 19–20, 24–31.
 - [Blueprints Render](https://render.com/docs/blueprint-spec).
 - [Promoção de imagens no Render](https://render.com/docs/deploying-an-image).
 - [Limites do plano gratuito](https://render.com/docs/free).

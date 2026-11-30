@@ -9,7 +9,7 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @EnabledIf("com.example.servicehub_api.PostgresTestDatabase#isEnabled")
-// Flyway creates isolated schemas at runtime, including the legacy V8 tables.
+// O Flyway cria schemas isolados em execução, incluindo as tabelas legadas da V8.
 @SuppressWarnings("SqlResolve")
 class ReferenceSchemaPostgresTest {
     private final String url = PostgresTestDatabase.url();
@@ -24,7 +24,7 @@ class ReferenceSchemaPostgresTest {
         connection.setSchema(schema);
         return connection;
     }
-    @Test void migracoesGeramAsMesmasColunasConstraintsIndicesEComentariosDoProfessor() throws Exception {
+    @Test void migracoesGeramAsMesmasColunasConstraintsIndicesEComentariosDaReferencia() throws Exception {
         String actual = schema("actual_");
         String expected = schema("reference_");
         flyway(actual,"latest").migrate();

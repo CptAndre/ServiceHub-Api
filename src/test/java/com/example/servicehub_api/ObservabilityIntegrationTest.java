@@ -28,7 +28,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.User;
+import com.example.servicehub_api.security.AccountPrincipal;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -277,7 +277,7 @@ class ObservabilityIntegrationTest {
     private String bearer(Account user) { return "Bearer " + user.token(); }
 
     private void as(Account account) {
-        var principal = User.withUsername(account.user().getEmail()).password("unused").roles(account.user().getPapel().name()).build();
+        var principal = new AccountPrincipal(account.user());
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities()));
     }
 

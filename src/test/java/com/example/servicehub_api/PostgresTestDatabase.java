@@ -5,7 +5,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.util.UUID;
 
-/** CI requires a real PostgreSQL; local runs may use a dedicated existing database. */
+/** O CI exige PostgreSQL real; a execução local também aceita um banco exclusivo de teste. */
 public final class PostgresTestDatabase {
     private PostgresTestDatabase() {}
 
@@ -18,7 +18,7 @@ public final class PostgresTestDatabase {
         return url != null && !url.isBlank();
     }
 
-    /** Lazy singleton: Testcontainers/Ryuk owns cleanup at JVM shutdown. */
+    /** Inicialização sob demanda; Testcontainers/Ryuk libera o container ao encerrar a JVM. */
     private static final class ContainerHolder {
         private static final PostgreSQLContainer INSTANCE = new PostgreSQLContainer("postgres:16-alpine")
                     .withDatabaseName("servicehub_test")

@@ -15,7 +15,7 @@ import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 
-/** The same RFC 9457 contract for MVC exceptions and servlet/security filters. */
+/** Contrato RFC 9457 compartilhado pelo MVC e pelos filtros HTTP e de segurança. */
 public final class ApiProblems {
     private ApiProblems() {}
 
@@ -24,7 +24,7 @@ public final class ApiProblems {
         problem.setType(URI.create("urn:servicehub:problem:http-" + status));
         problem.setTitle(title);
         problem.setInstance(URI.create(request.getRequestURI()));
-        // Compatibility extensions for clients of the previous error representation.
+        // Extensões preservadas para clientes da representação de erro anterior.
         problem.setProperty("timestamp", OffsetDateTime.now());
         problem.setProperty("erro", title);
         problem.setProperty("mensagens", messages);
@@ -36,7 +36,7 @@ public final class ApiProblems {
     public static void write(ObjectMapper mapper, HttpServletRequest request, HttpServletResponse response,
                              int status, String title, String detail) throws IOException {
         var problem = create(status, title, List.of(detail), request);
-        // Filters use Jackson 2; flatten extensions just as Spring MVC's ProblemDetail mixin does.
+        // Os filtros usam Jackson 2; as extensões ficam no mesmo nível usado pelo MVC.
         var body = new LinkedHashMap<String, Object>();
         body.put("type", problem.getType());
         body.put("title", problem.getTitle());

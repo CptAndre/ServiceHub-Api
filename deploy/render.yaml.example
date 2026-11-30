@@ -1,5 +1,5 @@
-# Template only. Review the plan and replace the image reference before creating resources.
-# Select the image that passed CI; never use latest for a release.
+# Modelo: revise o plano e substitua a referência da imagem antes de criar recursos.
+# Selecione a imagem aprovada pelo CI; evite latest para uma versão publicada.
 services:
   - type: web
     name: servicehub-api

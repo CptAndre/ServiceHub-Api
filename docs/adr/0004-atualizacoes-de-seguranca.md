@@ -1,13 +1,13 @@
 # ADR 0004: Atualizações de segurança das dependências
 
 Data: 14 de novembro de 2026.
-Status: implementado, com alerta YAML pendente no fornecedor.
+Status: implementado; avaliação do alerta YAML registrada em 14/11/2026.
 
 ## Contexto e decisão
 
 Os avisos do Maven apontavam versões com vulnerabilidades publicadas, incluindo
 bibliotecas restritas aos testes. Atualizamos o parent para Spring Boot 4.1.2,
-preservando Java 21, o contrato da API e as migrações SQL do professor.
+preservando Java 21, o contrato da API e as migrações SQL existentes.
 
 O BOM do Boot atualiza Tomcat para 11.0.27, pgJDBC para 42.7.14 e Hibernate
 Validator para 9.1.5.Final. Usamos as propriedades do próprio BOM para aplicar
@@ -46,18 +46,20 @@ Os avisos de tabelas SQL não resolvidas nos testes são independentes desse ale
 os schemas são criados dinamicamente pelo Flyway. Suprimimos apenas a inspeção
 `SqlResolve` na classe que compara esses schemas; o banco continua validando o SQL.
 
-## Validação local
+## Validação registrada em 14/11/2026
 
 - `clean verify`: 97 testes, sem falhas, erros ou testes ignorados, com PostgreSQL 18.6 temporário.
 - JAR no perfil `prod`: autenticação, REST, GraphQL, métricas ADMIN, correlação e privacidade dos logs.
 - Artefato empacotado: versões de execução conferidas; bibliotecas JSON, ASM e Codec de testes ausentes do JAR.
 - Healthcheck: expansão de porta verificada em shell, incluindo variáveis vazias e falha do curl.
-- SQL e migrações do professor preservados; comparação do schema executada pela suíte.
+- SQL de referência e migrações preservados; comparação do schema executada pela suíte.
 
-O Docker não está disponível neste ambiente. A construção e execução da imagem,
-assim como o caminho de Testcontainers, continuam dependendo do CI ou de um
-ambiente com Docker. A suíte local usou PostgreSQL real externo ao Testcontainers.
-A lista de inspeções do IntelliJ precisa ser atualizada após recarregar o Maven.
+Naquela validação local, Docker não estava disponível; a suíte usou PostgreSQL
+real externo ao Testcontainers. Posteriormente, o CI do commit `f24e403` aprovou
+os testes com PostgreSQL 16, a execução da imagem Docker e sua publicação.
+Resultados da revisão atual ficam no [guia de validação](../validacao.md).
+O registro do alerta descreve as versões e o uso avaliados na data acima; uma
+nova atualização de dependências exige nova avaliação, sem ocultar o aviso.
 
 ## Referências
 

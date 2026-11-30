@@ -9,7 +9,7 @@ COPY src src
 RUN chmod +x mvnw && ./mvnw -B -DskipTests package \
     && mkdir /artifact && cp target/servicehub-api.jar /artifact/servicehub-api.jar
 
-# CI selects this stage to package the JAR that already passed verify.
+# O CI empacota neste estágio o mesmo JAR aprovado pelo verify.
 FROM scratch AS prebuilt
 COPY target/servicehub-api.jar /artifact/servicehub-api.jar
 

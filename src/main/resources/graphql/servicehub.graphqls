@@ -39,7 +39,7 @@ type Service {
   category: ServiceCategory!
 }
 
-"""A booking corresponds to a ServiceHub contract."""
+"""Uma reserva corresponde a uma ordem de serviço no ServiceHub."""
 type Booking {
   id: ID!
   description: String!

@@ -12,7 +12,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.core.userdetails.User;
+import com.example.servicehub_api.security.AccountPrincipal;
+import com.example.servicehub_api.model.Usuario;
+import com.example.servicehub_api.model.UserRole;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -40,12 +42,10 @@ class ServiceBookingWebTest {
 
     @org.junit.jupiter.api.BeforeEach
     void configureUsers() {
-        org.mockito.Mockito.lenient().when(usuarios.findByEmail(org.mockito.ArgumentMatchers.anyString())).thenAnswer(invocation -> {
-            String name = invocation.getArgument(0);
-            var user = new com.example.servicehub_api.model.Usuario();
-            user.setEmail(name); user.setPasswordHash("unused"); user.setId(1L);
-            user.setPapel(com.example.servicehub_api.model.UserRole.valueOf(name.equals("admin") ? "ADMIN" : name.equals("provider") ? "PROVIDER" : "CLIENT"));
-            return java.util.Optional.of(user);
+        org.mockito.Mockito.lenient().when(usuarios.findById(org.mockito.ArgumentMatchers.anyLong())).thenAnswer(invocation -> {
+            long id = invocation.getArgument(0);
+            return java.util.Optional.of(account(id == 3 ? "admin" : id == 2 ? "provider" : "client",
+                    id == 3 ? "ADMIN" : id == 2 ? "PROVIDER" : "CLIENT"));
         });
     }
 
@@ -133,10 +133,15 @@ class ServiceBookingWebTest {
     }
 
     private String bearerToken(String username, String role) {
-        var user = User.withUsername(username)
-                .password("unused-in-this-test")
-                .roles(role)
-                .build();
-        return "Bearer " + jwtService.generateToken(user);
+        return "Bearer " + jwtService.generateToken(new AccountPrincipal(account(username, role)));
+    }
+
+    private Usuario account(String username, String role) {
+        var user = new Usuario();
+        user.setId(role.equals("ADMIN") ? 3L : role.equals("PROVIDER") ? 2L : 1L);
+        user.setEmail(username);
+        user.setPasswordHash("unused-in-this-test");
+        user.setPapel(UserRole.valueOf(role));
+        return user;
     }
 }

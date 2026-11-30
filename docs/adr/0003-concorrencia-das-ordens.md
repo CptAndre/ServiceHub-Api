@@ -9,7 +9,7 @@ A leitura do status seguida de `save()` permitia que duas transações validasse
 mudanças sobre o mesmo estado antigo. Reproduzimos uma ordem concluída, avaliada e
 depois sobrescrita como cancelada por uma transação concorrente.
 
-O schema das quatro tabelas centrais deve continuar igual ao SQL do professor.
+O schema das quatro tabelas centrais deve continuar igual ao SQL de referência.
 Adicionar uma coluna de versionamento otimista mudaria esse contrato.
 
 ## Decisão
@@ -38,5 +38,4 @@ concorrente recebe `409`, e a avaliação continua restrita a ordens concluídas
 
 ## Referências
 
-- Aula 15, slides 20–26: características, verificações automáticas e ADRs.
 - [Bloqueios no Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html).
