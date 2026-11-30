@@ -1,0 +1,9 @@
+# Recovery/export of the previous database. Never attach its volume to PostgreSQL 16.
+services:
+  postgres:
+    image: postgres:15
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+volumes:
+  pg_data:
