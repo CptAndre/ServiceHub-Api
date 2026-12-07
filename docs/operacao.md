@@ -4,7 +4,7 @@
 
 A API pública está em https://servicehub-api-c7gt.onrender.com.
 A verificação de 30/11/2026 encontrou versão `1.2.0` e saúde `UP`.
-A revisão `1.2.1` deve ser promovida para o serviço hospedado somente após
+A revisão `1.2.2` deve ser promovida para o serviço hospedado somente após
 aprovação do CI e validação da imagem correspondente.
 
 O workflow `.github/workflows/ci.yml` executa em pushes e pull requests para
@@ -46,8 +46,8 @@ Para atualizar a publicação:
 3. Selecione no Render a imagem aprovada, preferindo a referência por digest.
    Não use `latest` nem reconstrua outro artefato por ambiente.
 4. Após o deploy, confira saúde, versão, Swagger e o fluxo da aplicação.
-5. Ao atualizar de 1.2.0 para 1.2.1, faça login novamente: os tokens antigos
-   identificavam o e-mail e deixam de ser aceitos.
+5. Ao atualizar da versão 1.2.0 para 1.2.1 ou posterior, faça login novamente:
+   os tokens antigos identificavam o e-mail e deixam de ser aceitos.
 
 ## Verificação externa
 

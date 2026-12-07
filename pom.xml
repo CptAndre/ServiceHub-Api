@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>com.example</groupId>
 	<artifactId>servicehub-api</artifactId>
-	<version>1.2.1</version>
+	<version>1.2.2</version>
 	<name>ServiceHub API</name>
 	<description>API REST e GraphQL para contratação e avaliação de serviços.</description>
 	<url>https://github.com/CptAndre/ServiceHub-Api</url>

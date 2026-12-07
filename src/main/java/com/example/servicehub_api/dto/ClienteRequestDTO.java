@@ -10,7 +10,7 @@ public class ClienteRequestDTO {
     private String email;
     @JsonAlias("phone") @Pattern(regexp = "^\\d{10,11}$")
     private String telefone;
-    @Size(min = 12, max = 72)
+    @Size(min = 8, max = 72)
     private String password;
     private String bio;
     @JsonAlias("active") private Boolean ativo;

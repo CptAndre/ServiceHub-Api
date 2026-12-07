@@ -14,7 +14,7 @@ pelo cadastro público:
   "fullName": "Ana Silva",
   "email": "ana@example.com",
   "phone": "11999999999",
-  "password": "<senha-propria-de-pelo-menos-12-caracteres>",
+  "password": "<senha-propria-de-pelo-menos-8-caracteres>",
   "role": "CLIENT"
 }
 ```

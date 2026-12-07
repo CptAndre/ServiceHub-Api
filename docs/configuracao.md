@@ -45,7 +45,7 @@ dos detalhes JDBC.
 ## Primeiro administrador
 
 Defina as duas variáveis `SERVICEHUB_ADMIN_*` para criar uma conta ADMIN na
-inicialização. Use senha própria com pelo menos 12 caracteres e até 72 bytes UTF-8.
+inicialização. Use senha própria com pelo menos 8 caracteres e até 72 bytes UTF-8.
 O bootstrap não altera a senha de uma conta existente nem promove outro perfil.
 Credenciais reais ficam no ambiente de execução e não devem entrar no Git.
 

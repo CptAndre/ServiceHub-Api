@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2 — Ajuste de contrato registrado em 2026-12-07
+
+- Cadastro aceita senhas com pelo menos 8 caracteres e até 72 bytes UTF-8,
+  compatível com o payload da bancada.
+- Teste de contrato cobre cadastro e login com a senha usada pela bancada.
+
 ## 1.2.1 — Revisão registrada em 2026-11-30
 
 - JWT e principal autenticado vinculados ao ID permanente da conta, impedindo

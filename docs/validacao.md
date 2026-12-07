@@ -50,7 +50,7 @@ Os relatórios JUnit ficam em `target/surefire-reports`.
 Com a API de demonstração em execução:
 
 ```powershell
-python scripts/smoke_test.py --base-url http://localhost:8090 --expected-version 1.2.1 --write --cors-origin http://localhost:5173 --report target/smoke-test.json
+python scripts/smoke_test.py --base-url http://localhost:8090 --expected-version 1.2.2 --write --cors-origin http://localhost:5173 --report target/smoke-test.json
 ```
 
 O script valida saúde, versão, OpenAPI, Swagger, correlação e CORS, e executa
@@ -84,6 +84,11 @@ alterações locais sobre `f24e403`, antes do commit de entrega. Não foi execut
 Docker nessa validação local. Os jobs do commit correspondente devem comprovar
 os testes em PostgreSQL 16, a imagem Docker e sua publicação. A promoção no
 Render e a tag final são etapas separadas.
+
+Para a revisão 1.2.2, `ApiContractIntegrationTest` passou com **6 testes e zero
+falhas** em container Maven, usando o perfil de teste com H2. Isso cobre o
+cadastro e login com a senha da bancada; não substitui `clean verify` com
+PostgreSQL nem a execução completa dos 15 passos antes da promoção.
 
 ## Limitações acompanhadas
 

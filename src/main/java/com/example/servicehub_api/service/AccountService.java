@@ -58,7 +58,7 @@ public class AccountService {
         }
         if (password != null) {
             int bytes = password.getBytes(StandardCharsets.UTF_8).length;
-            if (password.length() < 12 || bytes > 72) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Senha deve ter ao menos 12 caracteres e até 72 bytes");
+            if (password.length() < 8 || bytes > 72) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Senha deve ter ao menos 8 caracteres e até 72 bytes");
             user.setPasswordHash(passwordEncoder.encode(password));
         }
         user.setNome(dto.getNome().trim());

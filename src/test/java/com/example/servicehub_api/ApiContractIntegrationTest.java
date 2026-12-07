@@ -32,6 +32,16 @@ class ApiContractIntegrationTest {
     static void database(DynamicPropertyRegistry properties) { PostgresTestDatabase.configure(properties); }
 
     @Test
+    void registrationAcceptsThePasswordUsedByTheBenchmarkAndCanLogin() throws Exception {
+        String email = UUID.randomUUID() + "@example.invalid";
+        String password = "Senha123";
+        postJson("/api/v1/auth/register", Map.of("fullName", "João Prestador", "email", email,
+                "password", password, "role", "PROVIDER"), null).andExpect(status().isCreated());
+        postJson("/api/v1/auth/login", Map.of("email", email, "password", password), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.accessToken").isNotEmpty());
+    }
+
+    @Test
     void publicationAlwaysUsesTheTokenEvenWhenTheBodyAttemptsToChooseAnotherProvider() throws Exception {
         Account publisher = account("PROVIDER"), other = account("PROVIDER");
         var response = postJson("/api/v1/servicos", Map.of("title", "Suporte", "price", 150,

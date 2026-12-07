@@ -18,7 +18,7 @@ suas decisões técnicas e suas evidências de validação.
 | Versão publicada | https://servicehub-api-c7gt.onrender.com/api/v1/info |
 
 Em 30/11/2026, a publicação respondeu com saúde `UP` e versão `1.2.0`.
-Esta revisão contém a correção `1.2.1`. Sua publicação no Render exige aprovação
+Esta revisão contém a correção `1.2.2`. Sua publicação no Render exige aprovação
 do CI e promoção da imagem validada. A raiz `/` é protegida e pode responder `401`;
 use `/docs` para explorar a API.
 
@@ -106,7 +106,7 @@ Também é possível usar um PostgreSQL local exclusivo de teste, conforme o
 Com a API local em execução e Python 3 disponível, valide a jornada de contratação:
 
 ```powershell
-python scripts/smoke_test.py --base-url http://localhost:8090 --expected-version 1.2.1 --write --cors-origin http://localhost:5173 --report target/smoke-test.json
+python scripts/smoke_test.py --base-url http://localhost:8090 --expected-version 1.2.2 --write --cors-origin http://localhost:5173 --report target/smoke-test.json
 ```
 
 `--write` cria registros fictícios e exige um banco de demonstração. Sem essa

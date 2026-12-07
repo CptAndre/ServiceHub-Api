@@ -21,7 +21,8 @@ Os nomes externos dos arquivos foram ajustados para organizar o acervo por data.
 
 O nome de teste registrado na prova é o nome usado naquela execução. O teste
 atual se chama `ApiContractIntegrationTest#reviewOfPendingRequestReturns409`.
-Esses arquivos não demonstram execução da revisão 1.2.1 ou do deploy atual.
+Esses arquivos não demonstram execução da revisão 1.2.1 ou posterior, nem do
+deploy atual.
 
 ## Novas execuções
 
