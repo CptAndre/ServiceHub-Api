@@ -4,6 +4,7 @@
 
 - Cadastro aceita senhas com pelo menos 8 caracteres e até 72 bytes UTF-8,
   compatível com o payload da bancada.
+- Resposta do cadastro inclui o perfil criado em `role` e `papel`, validado pela bancada.
 - Teste de contrato cobre cadastro e login com a senha usada pela bancada.
 
 ## 1.2.1 — Revisão registrada em 2026-11-30

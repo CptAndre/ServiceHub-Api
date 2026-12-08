@@ -36,7 +36,9 @@ class ApiContractIntegrationTest {
         String email = UUID.randomUUID() + "@example.invalid";
         String password = "Senha123";
         postJson("/api/v1/auth/register", Map.of("fullName", "João Prestador", "email", email,
-                "password", password, "role", "PROVIDER"), null).andExpect(status().isCreated());
+                "password", password, "role", "PROVIDER"), null).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.role").value("PROVIDER"))
+                .andExpect(jsonPath("$.papel").value("PROVIDER"));
         postJson("/api/v1/auth/login", Map.of("email", email, "password", password), null)
                 .andExpect(status().isOk()).andExpect(jsonPath("$.accessToken").isNotEmpty());
     }

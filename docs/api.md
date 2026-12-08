@@ -19,7 +19,8 @@ pelo cadastro público:
 }
 ```
 
-O cadastro devolve o ID do usuário. Guarde esse ID para contratar um serviço.
+O cadastro devolve o ID e o perfil criado em `role` e `papel` (por exemplo,
+`"PROVIDER"`). Guarde o ID para contratar um serviço.
 `POST /api/v1/auth/login` recebe `email` (ou `username`) e `password`, e devolve
 `accessToken`, `tokenType`, `expiresIn` e `roles`.
 

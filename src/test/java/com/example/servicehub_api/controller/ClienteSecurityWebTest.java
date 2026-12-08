@@ -91,7 +91,7 @@ class ClienteSecurityWebTest {
     @Test
     void clientCanCreateClient() throws Exception {
         when(clienteService.salvar(any())).thenReturn(
-                new ClienteResponseDTO(1L, "Ana", "ana@example.com", "11999999999", true));
+                new ClienteResponseDTO(1L, "Ana", "ana@example.com", "11999999999", true, UserRole.CLIENT));
 
         mockMvc.perform(post("/api/clientes")
                         .header("Authorization", bearerToken("client", "CLIENT"))
