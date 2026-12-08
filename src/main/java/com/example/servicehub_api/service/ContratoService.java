@@ -2,6 +2,7 @@ package com.example.servicehub_api.service;
 import com.example.servicehub_api.dto.*;
 import com.example.servicehub_api.model.*;
 import com.example.servicehub_api.repository.*;
+import com.example.servicehub_api.exception.InvalidRequestTransitionException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.*;
@@ -21,6 +22,10 @@ public class ContratoService {
     }
     public ContratoResponseDTO bookService(Long clienteId, Long servicoId) {
         return ContratoResponseDTO.from(criar(clienteId, servicoId, null, null));
+    }
+    public ContratoResponseDTO bookServiceForCurrentClient(Long servicoId, java.time.LocalDateTime scheduledAt, String notes) {
+        Usuario cliente = access.currentUser();
+        return ContratoResponseDTO.from(criar(cliente.getId(), servicoId, notes, scheduledAt));
     }
     private Contrato criar(Long clienteId, Long servicoId, String notes, java.time.LocalDateTime scheduledAt) {
         access.requireOwner(clienteId);
@@ -63,7 +68,7 @@ public class ContratoService {
             case IN_PROGRESS -> next == RequestStatus.COMPLETED || next == RequestStatus.CANCELLED;
             case COMPLETED, CANCELLED -> false;
         };
-        if (!allowed) throw new ResponseStatusException(HttpStatus.CONFLICT, "Transição de status inválida");
+        if (!allowed) throw new InvalidRequestTransitionException("Transição de status inválida");
         contrato.setStatus(next);
         Contrato saved = contratos.save(contrato);
         events.publishEvent(new RequestTransitioned(saved.getStatus()));

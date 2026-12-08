@@ -6,4 +6,5 @@ import org.springframework.data.domain.Pageable;
 public interface AvaliacaoRepository extends JpaRepository<Avaliacao, Long> {
     boolean existsByContratoId(Long contratoId);
     Page<Avaliacao> findByContratoServicoPrestadorId(Long prestadorId, Pageable pageable);
+    Page<Avaliacao> findByContratoServicoId(Long servicoId, Pageable pageable);
 }

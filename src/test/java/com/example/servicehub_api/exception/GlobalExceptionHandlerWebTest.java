@@ -44,11 +44,14 @@ class GlobalExceptionHandlerWebTest {
     @ParameterizedTest
     @CsvSource({"integrity,409", "concurrent,409", "denied,403", "generic,500", "status,404", "upload,413"})
     void springInvokesTheAnnotatedHandlers(String kind, int expectedStatus) throws Exception {
+        String expectedType = kind.equals("denied")
+                ? "urn:servicehub:problem:forbidden"
+                : "urn:servicehub:problem:http-" + expectedStatus;
         mvc.perform(get("/handler/errors/{kind}", kind))
                 .andExpect(status().is(expectedStatus))
                 .andExpect(jsonPath("$.status").value(expectedStatus))
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.type").value("urn:servicehub:problem:http-" + expectedStatus))
+                .andExpect(jsonPath("$.type").value(expectedType))
                 .andExpect(jsonPath("$.title").isNotEmpty())
                 .andExpect(jsonPath("$.detail").isNotEmpty())
                 .andExpect(jsonPath("$.instance").value("/handler/errors/" + kind))

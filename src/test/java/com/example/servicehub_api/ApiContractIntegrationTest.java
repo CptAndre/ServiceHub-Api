@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.Map;
 import java.util.UUID;
+import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.hamcrest.Matchers.containsString;
@@ -89,20 +90,63 @@ class ApiContractIntegrationTest {
                 .andExpect(jsonPath("$.content[0].reviewerId").value(client.id()));
         mvc.perform(patch("/api/v1/contratos/{id}", id).header("Authorization", "Bearer " + provider.token())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"PENDING\"}"))
-                .andExpect(status().isConflict()).andExpect(jsonPath("$.type").value("urn:servicehub:problem:http-409"));
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.type").value("urn:servicehub:problem:invalid-transition"));
+    }
+
+    @Test
+    void professorBenchContractRunsAllBusinessAndSecuritySteps() throws Exception {
+        Account provider = account("PROVIDER"), client = account("CLIENT");
+        var serviceResult = postJson("/api/v1/services", Map.of("title", "Instalação elétrica residencial",
+                        "description", "Tomadas, disjuntores e fiação", "price", 150, "category", "ELETRICA"), provider.token())
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.providerId").value(provider.id())).andReturn();
+        long serviceId = mapper.readTree(serviceResult.getResponse().getContentAsString()).path("id").asLong();
+
+        var requestResult = postJson("/api/v1/service-requests", Map.of("serviceId", serviceId,
+                        "scheduledAt", LocalDateTime.now().plusDays(7).withHour(9).withMinute(0).withSecond(0).withNano(0),
+                        "notes", "Apartamento 302"), client.token())
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("PENDING"))
+                .andReturn();
+        JsonNode createdRequest = mapper.readTree(requestResult.getResponse().getContentAsString());
+        long requestId = createdRequest.path("id").asLong();
+        assertEquals(150, createdRequest.path("totalPrice").decimalValue().intValueExact());
+
+        for (String state : new String[]{"ACCEPTED", "IN_PROGRESS", "COMPLETED"}) {
+            mvc.perform(patch("/api/v1/service-requests/{id}/status", requestId)
+                            .header("Authorization", "Bearer " + provider.token())
+                            .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(Map.of("status", state))))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.status").value(state));
+        }
+
+        postJson("/api/v1/service-requests/" + requestId + "/reviews",
+                        Map.of("rating", 5, "comment", "Pontual e caprichoso."), client.token())
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.id").isNumber()).andExpect(jsonPath("$.rating").value(5));
+        mvc.perform(get("/api/v1/services/{id}/reviews", serviceId))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.content[0].rating").value(5));
+
+        postJson("/api/v1/services", Map.of("title", "Teste", "price", 10, "category", "OUTROS"), null)
+                .andExpect(status().isUnauthorized()).andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.type").value("urn:servicehub:problem:unauthorized"));
+        postJson("/api/v1/services", Map.of("title", "Teste", "price", 10, "category", "OUTROS"), client.token())
+                .andExpect(status().isForbidden()).andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.type").value("urn:servicehub:problem:forbidden"));
+        mvc.perform(patch("/api/v1/service-requests/{id}/status", requestId)
+                        .header("Authorization", "Bearer " + provider.token()).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"PENDING\"}"))
+                .andExpect(status().isConflict()).andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.type").value("urn:servicehub:problem:invalid-transition"));
     }
 
     @Test
     void mvcSecurityAndPayloadFiltersShareTheProblemContractAndCorrelationId() throws Exception {
         mvc.perform(get("/api/v1/clientes").header("X-Request-Id", "checkpoint-401"))
                 .andExpect(status().isUnauthorized()).andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.type").value("urn:servicehub:problem:http-401"))
+                .andExpect(jsonPath("$.type").value("urn:servicehub:problem:unauthorized"))
                 .andExpect(jsonPath("$.instance").value("/api/v1/clientes"))
                 .andExpect(jsonPath("$.requestId").value("checkpoint-401"));
         Account client = account("CLIENT");
         postJson("/api/v1/servicos", Map.of("title", "Proibido", "price", 150, "category", "LIMPEZA"), client.token())
                 .andExpect(status().isForbidden()).andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.type").value("urn:servicehub:problem:http-403"));
+                .andExpect(jsonPath("$.type").value("urn:servicehub:problem:forbidden"));
         postJson("/api/v1/auth/register", Map.of(), null).andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.type").value("urn:servicehub:problem:http-400"));
@@ -129,7 +173,8 @@ class ApiContractIntegrationTest {
                 .andExpect(jsonPath("$.components.schemas.ServicoRequestDTO.properties.prestadorId").doesNotExist())
                 .andExpect(jsonPath("$.components.schemas.ContratoResponseDTO.properties.totalPrice").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/servicos'].post.responses['409'].content['application/problem+json']").exists())
-                .andExpect(jsonPath("$.paths['/api/v1/prestadores/{prestadorId}/avaliacoes'].get.security").doesNotExist());
+                .andExpect(jsonPath("$.paths['/api/v1/prestadores/{prestadorId}/avaliacoes'].get.security").doesNotExist())
+                .andExpect(jsonPath("$.paths['/api/v1/services/{serviceId}/reviews'].get.security").doesNotExist());
     }
 
     private Account account(String role) throws Exception {

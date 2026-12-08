@@ -90,6 +90,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         if (ex instanceof ResponseStatusException declared) {
             HttpStatus knownStatus = HttpStatus.resolve(status.value());
             String title = knownStatus == null ? "Erro HTTP" : knownStatus.getReasonPhrase();
+            if (ex instanceof InvalidRequestTransitionException) {
+                return ApiProblems.create(status.value(), title,
+                        List.of(declared.getReason() == null ? title : declared.getReason()), request,
+                        "invalid-transition");
+            }
             return error(request, status, title, List.of(declared.getReason() == null ? title : declared.getReason()));
         }
         String message = switch (status.value()) {

@@ -50,7 +50,7 @@ Os relatórios JUnit ficam em `target/surefire-reports`.
 Com a API de demonstração em execução:
 
 ```powershell
-python scripts/smoke_test.py --base-url http://localhost:8090 --expected-version 1.2.2 --write --cors-origin http://localhost:5173 --report target/smoke-test.json
+python scripts/smoke_test.py --base-url http://localhost:8090 --expected-version 1.2.3 --write --cors-origin http://localhost:5173 --report target/smoke-test.json
 ```
 
 O script valida saúde, versão, OpenAPI, Swagger, correlação e CORS, e executa
@@ -89,6 +89,12 @@ Para a revisão 1.2.2, `ApiContractIntegrationTest` passou com **6 testes e zero
 falhas** em container Maven, usando o perfil de teste com H2. Isso cobre o
 cadastro e login com a senha da bancada; não substitui `clean verify` com
 PostgreSQL nem a execução completa dos 15 passos antes da promoção.
+
+Na revisão 1.2.3, a suíte executou **109 testes: zero falhas, zero erros e 9
+ignorados**, com H2. O novo teste de contrato cobriu as rotas e os erros da
+bancada. `docker compose config` também foi validado com um `.env` vazio; a
+execução dos containers e do ciclo no navegador depende de acesso ao Docker
+Engine e ainda precisa ser feita em um computador com Docker disponível.
 
 ## Limitações acompanhadas
 

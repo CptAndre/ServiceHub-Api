@@ -4,6 +4,7 @@ import com.example.servicehub_api.dto.ContratoRequestDTO;
 import com.example.servicehub_api.dto.ContratoResponseDTO;
 import com.example.servicehub_api.dto.ContratoStatusRequestDTO;
 import com.example.servicehub_api.dto.BookServiceRestRequestDTO;
+import com.example.servicehub_api.dto.ServiceRequestCreateDTO;
 import com.example.servicehub_api.service.ContratoService;
 import com.example.servicehub_api.util.Pagination;
 import jakarta.validation.Valid;
@@ -36,6 +37,13 @@ public class ContratoController {
         return contratoService.bookService(request.getClientId(), request.getServiceId());
     }
 
+    @PostMapping("/api/v1/service-requests")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('CLIENT')")
+    public ContratoResponseDTO createServiceRequest(@Valid @RequestBody ServiceRequestCreateDTO request) {
+        return contratoService.bookServiceForCurrentClient(request.getServiceId(), request.getScheduledAt(), request.getNotes());
+    }
+
     @GetMapping({"/api/v1/clientes/{clienteId}/contratos", "/api/clientes/{clienteId}/contratos"})
     @PreAuthorize("hasAnyRole('CLIENT', 'PROVIDER', 'ADMIN')")
     public Page<ContratoResponseDTO> listarPorCliente(@PathVariable Long clienteId,
@@ -56,6 +64,13 @@ public class ContratoController {
     @PreAuthorize("hasAnyRole('PROVIDER', 'ADMIN')")
     public ContratoResponseDTO atualizarStatus(@PathVariable Long id,
                                                 @Valid @RequestBody ContratoStatusRequestDTO dto) {
+        return contratoService.atualizarStatus(id, dto);
+    }
+
+    @PatchMapping("/api/v1/service-requests/{id}/status")
+    @PreAuthorize("hasAnyRole('PROVIDER', 'ADMIN')")
+    public ContratoResponseDTO updateServiceRequestStatus(@PathVariable Long id,
+                                                           @Valid @RequestBody ContratoStatusRequestDTO dto) {
         return contratoService.atualizarStatus(id, dto);
     }
 }

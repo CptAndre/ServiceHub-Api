@@ -27,6 +27,13 @@ public class ServicoController {
         return servicoService.criar(request);
     }
 
+    @PostMapping("/api/v1/services")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('PROVIDER')")
+    public ServicoResponseDTO createService(@Valid @RequestBody ServicoRequestDTO request) {
+        return servicoService.criar(request);
+    }
+
     @GetMapping({"/api/v1/prestadores/{prestadorId}/servicos", "/api/prestadores/{prestadorId}/servicos"})
     @PreAuthorize("hasAnyRole('CLIENT', 'PROVIDER', 'ADMIN')")
     public Page<ServicoResponseDTO> listarPorPrestador(@PathVariable Long prestadorId,
@@ -34,6 +41,7 @@ public class ServicoController {
                                                        @RequestParam(defaultValue = "20") int size) {
         return servicoService.listarPorPrestador(prestadorId, Pagination.of(page, size));
     }
+
     @DeleteMapping({"/api/v1/servicos/{id}", "/api/servicos/{id}"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAnyRole('PROVIDER', 'ADMIN')")

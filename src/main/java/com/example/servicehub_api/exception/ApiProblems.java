@@ -20,8 +20,18 @@ public final class ApiProblems {
     private ApiProblems() {}
 
     public static ProblemDetail create(int status, String title, List<String> messages, HttpServletRequest request) {
+        String typeSuffix = switch (status) {
+            case 401 -> "unauthorized";
+            case 403 -> "forbidden";
+            default -> "http-" + status;
+        };
+        return create(status, title, messages, request, typeSuffix);
+    }
+
+    public static ProblemDetail create(int status, String title, List<String> messages,
+                                       HttpServletRequest request, String typeSuffix) {
         var problem = ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(status), String.join("; ", messages));
-        problem.setType(URI.create("urn:servicehub:problem:http-" + status));
+        problem.setType(URI.create("urn:servicehub:problem:" + typeSuffix));
         problem.setTitle(title);
         problem.setInstance(URI.create(request.getRequestURI()));
         // Extensões preservadas para clientes da representação de erro anterior.

@@ -32,7 +32,8 @@ recusados: faça login novamente. Não há refresh token ou endpoint de logout.
 
 ## Serviços e ordens
 
-Publique como PROVIDER em `POST /api/v1/servicos`:
+Publique como PROVIDER em `POST /api/v1/services` (a rota em português
+`POST /api/v1/servicos` também é aceita):
 
 ```json
 {
@@ -47,31 +48,35 @@ O prestador vem da identidade autenticada. `providerId` e `prestadorId` enviados
 por clientes antigos são ignorados. ADMIN não publica em nome de um prestador
 nessa operação. Existem 21 categorias no enum `ServiceCategory` e no OpenAPI.
 
-Contrate em `POST /api/v1/contratos/bookings`:
+Contrate como CLIENT em `POST /api/v1/service-requests`:
 
 ```json
 {
-  "clientId": 1,
-  "serviceId": 2
+  "serviceId": 2,
+  "scheduledAt": "2030-05-10T09:00:00",
+  "notes": "Apartamento 302"
 }
 ```
 
-Substitua os IDs pelos retornados no seu ambiente. O cliente deve ser o usuário
-autenticado, salvo ação de ADMIN. Para agendamento e observações, use
-`POST /api/v1/contratos` com `clienteId`, `servicoId`, `scheduledAt` e `descricaoServico`.
-O preço é copiado do serviço e não muda se o catálogo for atualizado.
+O cliente é identificado pelo token; o ID não é aceito no corpo dessa rota. Também
+é mantida a rota `POST /api/v1/contratos/bookings` para clientes existentes. O preço
+é copiado do serviço e não muda se o catálogo for atualizado.
 
-O prestador responsável ou ADMIN altera o estado em `PATCH /api/v1/contratos/{id}`,
-com corpo como `{"status":"ACCEPTED"}`. O fluxo é
+O prestador responsável ou ADMIN altera o estado em
+`PATCH /api/v1/service-requests/{id}/status`, com corpo como
+`{"status":"ACCEPTED"}`. A rota antiga `PATCH /api/v1/contratos/{id}` permanece
+disponível. O fluxo é
 `PENDING` → `ACCEPTED` → `IN_PROGRESS` → `COMPLETED`.
 Uma ordem não finalizada também pode ir para `CANCELLED`. Estados finais não
 podem ser reabertos. Alterações concorrentes da mesma ordem são serializadas.
 
 ## Avaliações e desativação
 
-`POST /api/v1/avaliacoes` recebe `rating`, `comment` e `requestId`.
+`POST /api/v1/service-requests/{id}/reviews` recebe `rating` e `comment`.
+`POST /api/v1/avaliacoes` continua disponível com `rating`, `comment` e `requestId`.
 Somente o cliente da ordem, ou ADMIN em seu nome, pode avaliar uma ordem concluída,
-uma única vez. `GET /api/v1/prestadores/{id}/avaliacoes` é público.
+uma única vez. `GET /api/v1/services/{id}/reviews` e
+`GET /api/v1/prestadores/{id}/avaliacoes` são públicos.
 
 Exclusões de usuários e serviços são lógicas. Ordens ativas impedem a desativação.
 Usuários inativos não fazem login e seus tokens deixam de ser aceitos.
@@ -80,7 +85,10 @@ Usuários inativos não fazem login e seus tokens deixam de ser aceitos.
 
 O MVC e os filtros de segurança e tamanho do corpo respondem com RFC 9457 e
 `application/problem+json`: `type`, `title`, `status`, `detail` e `instance`.
-O tipo estável é `urn:servicehub:problem:http-<status>`. `instance` contém o caminho,
+Os tipos de autenticação e autorização são `urn:servicehub:problem:unauthorized` e
+`urn:servicehub:problem:forbidden`; transições inválidas usam
+`urn:servicehub:problem:invalid-transition`. Os demais tipos são
+`urn:servicehub:problem:http-<status>`. `instance` contém o caminho,
 sem query string. `timestamp`, `erro` e `mensagens` são extensões de compatibilidade;
 `requestId` correlaciona a resposta com o log quando disponível.
 
@@ -95,9 +103,10 @@ Entradas portuguesas continuam aceitas onde há aliases, como `titulo`, `descric
 nomes anteriores e acrescentam nomes em inglês. CPF e documento pertencem somente
 ao histórico do banco e não fazem parte do contrato atual.
 
-Os aliases **sem versão** `/api/...` encaminham às mesmas operações e estão
-depreciados. As rotas em português dentro de `/api/v1` fazem parte do contrato ativo.
-Não existe v2 ou retirada agendada.
+As rotas em inglês documentadas acima atendem à bancada e fazem parte do contrato
+ativo. As rotas em português dentro de `/api/v1` continuam disponíveis para os
+clientes já existentes. Os aliases **sem versão** `/api/...` encaminham às mesmas
+operações e estão depreciados. Não existe v2 ou retirada agendada.
 
 | Header dos aliases antigos | Significado |
 | --- | --- |

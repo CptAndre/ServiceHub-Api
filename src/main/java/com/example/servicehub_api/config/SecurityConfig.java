@@ -72,6 +72,7 @@ public class SecurityConfig {
                                 "/actuator/health", "/actuator/health/**", "/actuator/info",
                                 "/api-docs/**", "/swagger-ui/**", "/docs", "/graphiql", "/graphiql/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/prestadores/*/avaliacoes", "/api/prestadores/*/avaliacoes").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/services/*/reviews").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/actuator/**").hasRole("ADMIN")
                         .requestMatchers("/api/**", "/graphql").authenticated()

@@ -16,7 +16,7 @@ curl.exe http://localhost:8090/actuator/health
 $env:SERVICEHUB_TESTCONTAINERS = "true"
 $env:SERVICEHUB_REQUIRE_POSTGRES = "true"
 .\mvnw.cmd verify
-python scripts/smoke_test.py --base-url http://localhost:8090 --expected-version 1.2.2 --write --cors-origin http://localhost:5173 --report target/smoke-test.json
+python scripts/smoke_test.py --base-url http://localhost:8090 --expected-version 1.2.3 --write --cors-origin http://localhost:5173 --report target/smoke-test.json
 ```
 
 O último comando cria contas e ordens fictícias; não o execute num banco com dados

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.3 — Compatibilidade com a bancada registrada em 2026-12-08
+
+- Rotas do contrato de avaliação adicionadas para publicar serviços, contratar,
+  atualizar estados e avaliar ordens usando os caminhos da bancada.
+- Consultas públicas de avaliações disponíveis pelo ID do serviço.
+- Tipos ProblemDetail identificam `unauthorized`, `forbidden` e
+  `invalid-transition`, como exige a bancada.
+- Docker Compose inicia em clone limpo com padrões locais de demonstração; `.env`
+  continua opcional e pode substituir os valores.
+- Teste de contrato cobre o fluxo e os três erros da bancada.
+
 ## 1.2.2 — Ajuste de contrato registrado em 2026-12-07
 
 - Cadastro aceita senhas com pelo menos 8 caracteres e até 72 bytes UTF-8,

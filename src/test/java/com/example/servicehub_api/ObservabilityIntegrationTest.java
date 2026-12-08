@@ -181,7 +181,8 @@ class ObservabilityIntegrationTest {
     @Test
     void everyProtectedBusinessMappingRejectsRequestsWithoutToken() throws Exception {
         Set<String> publicPaths = Set.of("/api/auth/login", "/api/auth/register", "/api/info", "/api/hello",
-                "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/info", "/api/v1/hello");
+                "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/info", "/api/v1/hello",
+                "/api/v1/services/{serviceId}/reviews");
         int checked = 0;
         for (var entry : mappings.getHandlerMethods().entrySet()) {
             if (!entry.getValue().getBeanType().getPackageName().equals("com.example.servicehub_api.controller")) continue;
