@@ -34,7 +34,8 @@ def main():
         if not condition:
             raise AssertionError(message)
 
-    def call(method, path, body=None, token=None, expected=200, extra_headers=None, origin=None):
+    def call(method, path, body=None, token=None, expected=200, extra_headers=None, origin=None,
+             expected_problem_type=None):
         request_id = "smoke-" + uuid.uuid4().hex
         headers = {"Accept": "application/json", "X-Request-Id": request_id}
         if token:
@@ -61,7 +62,8 @@ def main():
         if code >= 400:
             check(content_type.split(";", 1)[0] == "application/problem+json", f"{path}: expected application/problem+json")
             check(isinstance(result, dict) and result.get("status") == code, f"{path}: inconsistent problem status")
-            check(result.get("type") == f"urn:servicehub:problem:http-{code}", f"{path}: inconsistent problem type")
+            problem_type = expected_problem_type or f"urn:servicehub:problem:http-{code}"
+            check(result.get("type") == problem_type, f"{path}: inconsistent problem type")
             check(result.get("title") and result.get("detail") and result.get("instance"), f"{path}: incomplete ProblemDetail")
         return result
 
@@ -143,9 +145,12 @@ def main():
             page = call("GET", f"/api/v1/prestadores/{provider['id']}/avaliacoes")
             check(any(item["requestId"] == booking["id"] and item["rating"] == 5 for item in page["content"]), "Review not available publicly")
         step(12, public_reviews)
-        step(13, lambda: call("GET", "/api/v1/prestadores", expected=401))
-        step(14, lambda: call("POST", "/api/v1/servicos", {"title": "Proibido", "price": 150, "category": "LIMPEZA"}, client_token, 403))
-        step(15, lambda: call("PATCH", f"/api/v1/contratos/{booking['id']}", {"status": "PENDING"}, provider_token, 409))
+        step(13, lambda: call("GET", "/api/v1/prestadores", expected=401,
+                              expected_problem_type="urn:servicehub:problem:unauthorized"))
+        step(14, lambda: call("POST", "/api/v1/servicos", {"title": "Proibido", "price": 150, "category": "LIMPEZA"},
+                              client_token, 403, expected_problem_type="urn:servicehub:problem:forbidden"))
+        step(15, lambda: call("PATCH", f"/api/v1/contratos/{booking['id']}", {"status": "PENDING"},
+                              provider_token, 409, expected_problem_type="urn:servicehub:problem:invalid-transition"))
         call("POST", "/api/v1/avaliacoes", review, client_token, 409)
         call("DELETE", f"/api/v1/servicos/{service['id']}", token=provider_token, expected=204)
         call("DELETE", f"/api/v1/prestadores/{provider['id']}", token=provider_token, expected=204)
