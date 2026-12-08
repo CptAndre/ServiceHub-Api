@@ -154,7 +154,8 @@ def main():
         call("POST", "/api/v1/avaliacoes", review, client_token, 409)
         call("DELETE", f"/api/v1/servicos/{service['id']}", token=provider_token, expected=204)
         call("DELETE", f"/api/v1/prestadores/{provider['id']}", token=provider_token, expected=204)
-        call("GET", "/api/v1/prestadores", token=provider_token, expected=401)
+        call("GET", "/api/v1/prestadores", token=provider_token, expected=401,
+             expected_problem_type="urn:servicehub:problem:unauthorized")
         report["checks"].extend(["unique review", "soft deletion", "inactive user's token rejected"])
         report["success"] = True
         print("15 ServiceHub journey steps passed.")
